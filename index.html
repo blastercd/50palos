@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>50 Palos - Nuestra Historia</title>
+    <style>
+        body, html { height: 100%; margin: 0; font-family: 'Helvetica Neue', sans-serif; background-color: #000; display: flex; flex-direction: column; align-items: center; }
+
+        .poster-bg { background-image: url('logo.jpeg'); background-size: contain; background-position: top center; background-repeat: no-repeat; width: 100%; height: 40vh; margin-top: 10px; }
+        .step { width: 90%; max-width: 400px; padding: 20px; border-radius: 20px; text-align: center; background: rgba(0, 0, 0, 0.7); backdrop-filter: blur(10px); color: #fff; display: none; margin-top: 10px; z-index: 10; border: 1px solid rgba(255,255,255,0.2); }
+        .step.active { display: block; }
+
+        #pantalla-video { display: none; width: 100%; height: 100%; position: fixed; top: 0; left: 0; z-index: 100; background: #000; }
+        video { width: 100%; height: 100%; object-fit: contain; }
+
+        h1 { font-size: 1.3em; color: #ffeb3b; margin-bottom: 10px; }
+        p { font-size: 0.9em; margin-bottom: 10px; line-height: 1.4; }
+        input, select { width: 85%; padding: 10px; margin-bottom: 10px; border-radius: 8px; border: none; }
+        button { padding: 10px 20px; cursor: pointer; border: none; border-radius: 20px; background: #ffeb3b; font-weight: bold; text-transform: uppercase; margin: 5px; width: 85%; }
+        
+        #contenedor-carton { display: none; margin-top: 20px; position: relative; }
+        #imagen-carton { width: 100%; border-radius: 15px; }
+        
+        /* AJUSTE: Nombre más arriba y más grande */
+        #nombre-en-foto { 
+            position: absolute; 
+            top: -4.5%; 
+            right: 8%; 
+            color: #ffeb3b; 
+            font-size: 1.9em; 
+            font-weight: bold; 
+            text-transform: uppercase; 
+            text-shadow: 2px 2px 4px #000;
+        }
+    </style>
+</head>
+<body>
+
+    <audio id="musica" loop><source src="musica.mp3" type="audio/mpeg"></audio>
+    
+    <div id="pantalla-inicio" class="step active">
+        <div class="poster-bg"></div>
+        <h1>¡La cuenta atrás ha empezado!</h1>
+        <p>Introduce tu nombre:</p>
+        <input type="text" id="nombreInput" placeholder="Tu nombre">
+        <button onclick="iniciarVideo()">Entrar</button>
+    </div>
+
+    <div id="pantalla-video">
+        <video id="video-invitacion" playsinline><source src="video.mp4" type="video/mp4"></video>
+    </div>
+
+    <div id="pantalla-invitacion" class="step">
+        <div id="zona-formulario">
+            <div class="poster-bg"></div>
+            <h1 id="titulo-bienvenida"></h1>
+            <p style="font-style: italic;">"Medio siglo de vida... aventuras infinitas, travesuras, viajes, despedidas, bodas y nacimientos. Y lo mejor de todo: la suerte de tenernos; seguimos sumando."</p>
+            <p><strong>El Plan:</strong> Fiesta Ibicenca, Paella, Piscina, DJ y Karaoke 🎤</p>
+            
+            <select id="tallaSelect">
+                <option value="">Selecciona tu talla de camiseta</option>
+                <option value="S">S</option><option value="M">M</option>
+                <option value="L">L</option><option value="XL">XL</option>
+            </select>
+            
+            <button onclick="mostrarCarton()">SÍ, CONFIRMO ASISTENCIA</button>
+            <button onclick="enviarWhatsApp('No puedo')">LO SIENTO, NO PUEDO</button>
+        </div>
+
+        <div id="contenedor-carton">
+            <div id="nombre-en-foto"> <br><span id="nombreSpan"></span></div>
+            <img id="imagen-carton" src="invitacion.jpeg" alt="Invitación">
+            <button onclick="enviarWhatsApp('Confirmado')">CONFIRMAR ASISTENCIA</button>
+        </div>
+    </div>
+
+    <script>
+        function iniciarVideo() {
+            const nombre = document.getElementById('nombreInput').value;
+            if (!nombre) { alert("Introduce tu nombre"); return; }
+            sessionStorage.setItem('nombreInvitado', nombre);
+            document.getElementById('musica').play().catch(e => {});
+            document.getElementById('pantalla-inicio').classList.remove('active');
+            document.getElementById('pantalla-video').style.display = 'block';
+            document.getElementById('video-invitacion').play();
+            document.getElementById('video-invitacion').onended = () => {
+                document.getElementById('pantalla-video').style.display = 'none';
+                document.getElementById('pantalla-invitacion').classList.add('active');
+            };
+        }
+
+        function mostrarCarton() {
+            const talla = document.getElementById('tallaSelect').value;
+            if (!talla) { alert("Selecciona tu talla"); return; }
+            
+            const nombre = sessionStorage.getItem('nombreInvitado');
+            document.getElementById('nombreSpan').innerText = nombre;
+            
+            document.getElementById('zona-formulario').style.display = 'none';
+            document.getElementById('contenedor-carton').style.display = 'block';
+        }
+
+        function enviarWhatsApp(accion) {
+            const nombre = sessionStorage.getItem('nombreInvitado');
+            const talla = document.getElementById('tallaSelect').value;
+            let texto = (accion === 'Confirmado') 
+                ? `Hola, soy ${nombre}. SÍ PUEDO IR A LA FIESTA. Mi talla es: ${talla}.`
+                : `Hola, soy ${nombre}. Lo siento, no puedo asistir.`;
+            window.open(`https://wa.me/34657878964?text=${encodeURIComponent(texto)}`, '_blank');
+        }
+    </script>
+</body>
+</html>
